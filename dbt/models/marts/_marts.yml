@@ -17,9 +17,17 @@ models:
       - name: month
         data_tests: [not_null]
       - name: value
+        description: Null only where the publisher suppressed the month (value_status = 'suppressed').
         data_tests:
-          - not_null
-          - positive_values
+          - not_null:
+              config:
+                where: "value_status = 'published'"
+          - non_negative
+      - name: value_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["published", "suppressed"]
       - name: base_value
         description: Null would mean the series has no data in the base period.
         data_tests: [not_null]

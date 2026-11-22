@@ -1,0 +1,4 @@
+source,month_start,month_end,flag,note
+ons_textkernel_online_adverts,2025-10-01,2026-02-01,imputed,"Partially imputed by ONS: accurate data from a major source could not be obtained (Textkernel workbook, 22 Oct 2026, note 3)."
+ons_textkernel_online_adverts,2026-03-01,2026-03-01,suppressed,"Suppressed by ONS because of problems obtaining advert data from a major source (Textkernel workbook, 22 Oct 2026, note 4)."
+ons_textkernel_online_adverts,2026-06-01,2026-09-01,imputed,"Partially imputed by ONS: accurate data from a major source could not be obtained (Textkernel workbook, 22 Oct 2026, note 3)."

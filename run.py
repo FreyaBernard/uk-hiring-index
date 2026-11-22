@@ -49,7 +49,8 @@ def main() -> None:
 
     print(f"Ingest ({args.source}):", ingest(args.source, DEFAULT_DB))
 
-    run([bin_path("dbt"), "build", "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)], env)
+    # --full-refresh: seeds are reference data and must be recreated when their columns change.
+    run([bin_path("dbt"), "build", "--full-refresh", "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)], env)
 
     if args.skip_report:
         return

@@ -4,8 +4,7 @@ seeds:
   - name: series_registry
     description: >
       Which ONS time series feed the index and how each one is classified.
-      Rows with cdid_confirmed = false use placeholder codes from the fixtures;
-      replace them with the real CDIDs once the live dataset has been checked.
+      Industry CDIDs were read from the VACS02 workbook (Nov 2026 release).
     config:
       column_types:
         seasonally_adjusted: boolean
@@ -28,3 +27,17 @@ seeds:
         data_tests: [unique, not_null]
       - name: itl1_code
         data_tests: [unique, not_null]
+      - name: role
+        description: region = an ITL1 region used in the regional cut; aggregate/unknown = other columns ONS publishes.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["region", "aggregate", "unknown"]
+  - name: source_quality_flags
+    description: >
+      Months a publisher says are imputed or suppressed, transcribed from the
+      source's own notes. Check and update these on every new release.
+    config:
+      column_types:
+        month_start: date
+        month_end: date

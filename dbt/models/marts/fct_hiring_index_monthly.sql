@@ -6,19 +6,32 @@
 -- periods. The no_month_gaps test makes sure there are no missing months anyway.
 with series as (
     select series_id, source, cut_type, cut_code, cut_label,
-           seasonally_adjusted, rolling_three_month, month, value, unit
+           seasonally_adjusted, rolling_three_month, month, value,
+           'published' as value_status, unit
     from {{ ref('int_vacancies_monthly') }}
     union all
     select series_id, source, cut_type, cut_code, cut_label,
-           seasonally_adjusted, rolling_three_month, month, value, unit
+           seasonally_adjusted, rolling_three_month, month, value,
+           value_status, unit
     from {{ ref('int_adverts_monthly') }}
+),
+
+-- Months the publisher says are imputed or suppressed (from the source notes).
+flags as (
+    select
+        source,
+        flag,
+        note,
+        cast(month_start as date) as month_start,
+        cast(month_end as date) as month_end
+    from {{ ref('source_quality_flags') }}
 ),
 
 base as (
     select
         series_id,
         avg(value) as base_value,
-        count(*) as base_months
+        count(value) as base_months
     from series
     where month between date '{{ var("base_start") }}' and date '{{ var("base_end") }}'
     group by series_id
@@ -44,6 +57,9 @@ select
     i.rolling_three_month,
     i.month,
     i.value,
+    i.value_status,
+    f.flag as quality_flag,
+    f.note as quality_note,
     i.unit,
     i.base_value,
     i.base_months,
@@ -66,3 +82,5 @@ left join indexed as p3
     on p3.series_id = i.series_id and p3.month = i.month - interval 3 month
 left join indexed as p12
     on p12.series_id = i.series_id and p12.month = i.month - interval 12 month
+left join flags as f
+    on f.source = i.source and i.month between f.month_start and f.month_end

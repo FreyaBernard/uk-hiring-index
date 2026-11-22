@@ -16,7 +16,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from pipeline.ingest import PERIOD_RE, ingest, read_ons_timeseries
+from pipeline.ingest import PERIOD_RE, ingest, read_online_adverts, read_ons_timeseries
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "data" / "fixtures"
@@ -34,11 +34,14 @@ def test_period_regex_rejects_other_rows(label):
 
 
 def test_read_ons_csv_splits_metadata_and_observations():
-    meta, obs = read_ons_timeseries(FIXTURES / "ons_timeseries_FXV01.csv")
-    assert meta["CDID"] == "FXV01"
+    meta, obs = read_ons_timeseries(FIXTURES / "ons_timeseries_JP9I.csv")
+    assert meta["CDID"] == "JP9I"
     assert meta["Unit"] == "Thousands"
     assert obs[0][0] == "2018"
     assert obs[-1][0] == "2026 AUG-OCT"
+    # Windows crossing a year end carry the year of their FIRST month, as ONS does.
+    labels = [p for p, _ in obs]
+    assert labels.index("2025 NOV-JAN") == labels.index("2025 OCT-DEC") + 1
 
 
 def test_read_ons_json_keeps_window_label_not_middle_month():
@@ -52,10 +55,34 @@ def test_read_ons_json_keeps_window_label_not_middle_month():
 def test_ingest_writes_raw_tables(tmp_path):
     db = tmp_path / "t.duckdb"
     counts = ingest(FIXTURES, db)
-    assert counts["series"] == 7
+    assert counts["series"] == 19
     with duckdb.connect(str(db), read_only=True) as con:
         n = con.execute("select count(distinct region) from raw.online_adverts_monthly").fetchone()[0]
-    assert n == 6
+    assert n == 9   # 6 regions + Total UK + England + Unknown
+
+
+def test_read_online_adverts_from_xlsx_like_ons(tmp_path):
+    """The ONS workbook has title rows, then a 'Month' header, real dates and '[x]' markers."""
+    import datetime as dt
+
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    wb.active.title = "Cover"
+    ws = wb.create_sheet("1.Region NSA")
+    ws.append(["Table 1: New online job adverts in the UK, split by region, non-seasonally adjusted"])
+    ws.append(["This worksheet contains one table."])
+    ws.append(["Month", "Total UK", "London", "Unknown", None])
+    ws.append([dt.datetime(2026, 2, 1), 700000, 120000, 1500, None])
+    ws.append([dt.datetime(2026, 3, 1), "[x]", "[x]", "[x]", None])
+    path = tmp_path / "online_job_adverts_test.xlsx"
+    wb.save(path)
+
+    df = read_online_adverts(path)
+    assert sorted(df.region.unique()) == ["London", "Total UK", "Unknown"]
+    assert set(df.period_text) == {"2026-02-01", "2026-03-01"}
+    assert df.loc[(df.region == "London") & (df.period_text == "2026-02-01"), "value_text"].item() == "120000"
+    assert set(df.loc[df.period_text == "2026-03-01", "value_text"]) == {"[x]"}
 
 
 # ---- dbt tests must catch broken inputs -------------------------------------
@@ -94,7 +121,7 @@ def test_clean_fixtures_build(tmp_path):
 @pytest.mark.slow
 def test_missing_month_fails_build(tmp_path):
     src = _copy_fixtures(tmp_path)
-    _rewrite_csv(src / "ons_timeseries_FXV03.csv", lambda rows: [r for r in rows if r[0] != "2024 APR-JUN"])
+    _rewrite_csv(src / "ons_timeseries_JP9O.csv", lambda rows: [r for r in rows if r[0] != "2024 APR-JUN"])
     result = _dbt_build(src, tmp_path / "w.duckdb")
     assert result.returncode != 0
     assert "no_month_gaps" in result.stdout
@@ -103,7 +130,7 @@ def test_missing_month_fails_build(tmp_path):
 @pytest.mark.slow
 def test_missing_series_file_fails_build(tmp_path):
     src = _copy_fixtures(tmp_path)
-    (src / "ons_timeseries_FXV05.csv").unlink()
+    (src / "ons_timeseries_JP9S.csv").unlink()
     result = _dbt_build(src, tmp_path / "w.duckdb")
     assert result.returncode != 0
     assert "assert_registry_series_were_loaded" in result.stdout
@@ -122,10 +149,40 @@ def test_unit_mixup_fails_build(tmp_path):
             out.append(r)
         return out
 
-    _rewrite_csv(src / "ons_timeseries_FXV02.csv", to_counts)
+    _rewrite_csv(src / "ons_timeseries_JP9M.csv", to_counts)
     result = _dbt_build(src, tmp_path / "w.duckdb")
     assert result.returncode != 0
     assert "assert_sectors_do_not_exceed_total" in result.stdout
+
+
+@pytest.mark.slow
+def test_wrong_year_on_year_crossing_window_fails_build(tmp_path):
+    """If labels were read with the END month's year, Nov-Jan would land a year early."""
+    src = _copy_fixtures(tmp_path)
+    _rewrite_csv(src / "ons_timeseries_JP9I.csv",
+                 lambda rows: [[("2026 NOV-JAN" if r[0] == "2025 NOV-JAN" else r[0]), *r[1:]] for r in rows])
+    result = _dbt_build(src, tmp_path / "w.duckdb")
+    assert result.returncode != 0
+
+
+@pytest.mark.slow
+def test_suppressed_month_is_kept_as_null(tmp_path):
+    src = _copy_fixtures(tmp_path)
+    db = tmp_path / "w.duckdb"
+    assert _dbt_build(src, db).returncode == 0
+    with duckdb.connect(str(db), read_only=True) as con:
+        rows = con.execute("""
+            select value_status, quality_flag, count(*), count(value)
+            from marts.fct_hiring_index_monthly
+            where cut_type = 'region' and month = date '2026-03-01'
+            group by all
+        """).fetchall()
+        yoy_after = con.execute("""
+            select count(yoy_pct) from marts.fct_hiring_index_monthly
+            where cut_type = 'region' and month = date '2027-03-01'
+        """).fetchone()[0]
+    assert rows == [("suppressed", "suppressed", 6, 0)]
+    assert yoy_after == 0
 
 
 @pytest.mark.slow
@@ -141,7 +198,7 @@ def test_renamed_region_fails_build(tmp_path):
 @pytest.mark.slow
 def test_unknown_period_label_fails_build(tmp_path):
     src = _copy_fixtures(tmp_path)
-    _rewrite_csv(src / "ons_timeseries_FXV01.csv",
+    _rewrite_csv(src / "ons_timeseries_JP9I.csv",
                  lambda rows: [[("2026 AUGUST-OCT" if r[0] == "2026 AUG-OCT" else r[0]), *r[1:]] for r in rows])
     # The ingest regex rejects it outright, which is also a loud failure.
     with pytest.raises(ValueError):

@@ -1,8 +1,20 @@
 cdid,series_id,source,cut_type,cut_code,cut_label,seasonally_adjusted,rolling_three_month,cdid_confirmed
 AP2Y,VAC_UK,ons_vacancy_survey,total,UK,United Kingdom,true,true,true
-FXV01,VAC_SIC_C,ons_vacancy_survey,sector,C,Manufacturing,true,true,false
-FXV02,VAC_SIC_G,ons_vacancy_survey,sector,G,Wholesale and retail trade,true,true,false
-FXV03,VAC_SIC_I,ons_vacancy_survey,sector,I,Accommodation and food services,true,true,false
-FXV04,VAC_SIC_J,ons_vacancy_survey,sector,J,Information and communication,true,true,false
-FXV05,VAC_SIC_M,ons_vacancy_survey,sector,M,"Professional, scientific and technical",true,true,false
-FXV06,VAC_SIC_Q,ons_vacancy_survey,sector,Q,Human health and social work,true,true,false
+JP9H,VAC_SIC_B,ons_vacancy_survey,sector,B,Mining and quarrying,true,true,true
+JP9I,VAC_SIC_C,ons_vacancy_survey,sector,C,Manufacturing,true,true,true
+JP9J,VAC_SIC_D,ons_vacancy_survey,sector,D,"Electricity, gas, steam and air conditioning",true,true,true
+JP9K,VAC_SIC_E,ons_vacancy_survey,sector,E,"Water supply, sewerage and waste",true,true,true
+JP9L,VAC_SIC_F,ons_vacancy_survey,sector,F,Construction,true,true,true
+JP9M,VAC_SIC_G,ons_vacancy_survey,sector,G,Wholesale and retail trade,true,true,true
+JP9N,VAC_SIC_H,ons_vacancy_survey,sector,H,Transport and storage,true,true,true
+JP9O,VAC_SIC_I,ons_vacancy_survey,sector,I,Accommodation and food services,true,true,true
+JP9P,VAC_SIC_J,ons_vacancy_survey,sector,J,Information and communication,true,true,true
+JP9Q,VAC_SIC_K,ons_vacancy_survey,sector,K,Financial and insurance,true,true,true
+JP9R,VAC_SIC_L,ons_vacancy_survey,sector,L,Real estate,true,true,true
+JP9S,VAC_SIC_M,ons_vacancy_survey,sector,M,"Professional, scientific and technical",true,true,true
+JP9T,VAC_SIC_N,ons_vacancy_survey,sector,N,Administrative and support services,true,true,true
+JP9U,VAC_SIC_O,ons_vacancy_survey,sector,O,Public administration and defence,true,true,true
+JP9V,VAC_SIC_P,ons_vacancy_survey,sector,P,Education,true,true,true
+JP9W,VAC_SIC_Q,ons_vacancy_survey,sector,Q,Human health and social work,true,true,true
+JP9X,VAC_SIC_R,ons_vacancy_survey,sector,R,"Arts, entertainment and recreation",true,true,true
+JP9Y,VAC_SIC_S,ons_vacancy_survey,sector,S,Other service activities,true,true,true

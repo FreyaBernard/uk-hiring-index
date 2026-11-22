@@ -8,8 +8,9 @@ that every rule lives in SQL and is covered by dbt tests. This step only:
       (confirmed working Nov 2026, see DATA_SOURCES.md), or
     - ``ons_timeseries_<CDID>.csv``: the "download CSV" generator output
       (quoted metadata block, then annual/quarterly/monthly rows),
-* reads the wide monthly online-adverts table (one column per region) and
-  melts it to long form,
+* reads the wide monthly online-adverts table (one column per region) from
+  either the ONS Textkernel workbook (sheet "1.Region NSA") or a CSV with the
+  same layout, and melts it to long form,
 * writes three tables in the ``raw`` schema, replacing them on every run.
 
 Usage:
@@ -98,9 +99,36 @@ def read_ons_timeseries(path: Path) -> tuple[dict[str, str], list[tuple[str, str
     return read_ons_timeseries_csv(path)
 
 
+def _cell_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
+def _xlsx_rows(path: Path, sheet_hint: str = "region") -> list[list[str]]:
+    import openpyxl  # only needed for real downloads
+
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        sheets = [ws for ws in wb.worksheets if sheet_hint in ws.title.lower()]
+        if len(sheets) != 1:
+            raise ValueError(f"{path.name}: expected one sheet containing {sheet_hint!r}, "
+                             f"found {[ws.title for ws in wb.worksheets]}")
+        return [[_cell_text(c) for c in row] for row in sheets[0].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
 def read_online_adverts(path: Path) -> pd.DataFrame:
-    with path.open(newline="", encoding="utf-8-sig") as fh:
-        rows = list(csv.reader(fh))
+    if path.suffix.lower() == ".xlsx":
+        rows = _xlsx_rows(path)
+    else:
+        with path.open(newline="", encoding="utf-8-sig") as fh:
+            rows = list(csv.reader(fh))
     try:
         header_idx = next(
             i for i, r in enumerate(rows) if r and r[0].strip().lower() in ADVERTS_PERIOD_HEADERS
@@ -108,8 +136,10 @@ def read_online_adverts(path: Path) -> pd.DataFrame:
     except StopIteration:
         raise ValueError(f"{path.name}: no header row starting with one of {sorted(ADVERTS_PERIOD_HEADERS)}")
     header = [h.strip() for h in rows[header_idx]]
+    keep = [i for i, h in enumerate(header) if h]          # drop blank trailing columns
+    header = [header[i] for i in keep]
     period_col = header[0]
-    body = [r for r in rows[header_idx + 1 :] if r and r[0].strip()]
+    body = [[r[i] if i < len(r) else "" for i in keep] for r in rows[header_idx + 1 :] if r and r[0].strip()]
     wide = pd.DataFrame(body, columns=header)
     long = wide.melt(id_vars=period_col, var_name="region", value_name="value_text")
     long = long.rename(columns={period_col: "period_text"})
@@ -149,7 +179,7 @@ def ingest(source: str | Path = "fixtures", db_path: Path = DEFAULT_DB) -> dict[
     if not meta_rows:
         raise SystemExit(f"No ons_timeseries_* files found in {src}")
 
-    advert_files = sorted(src.glob("online_job_adverts_*.csv"))
+    advert_files = sorted(src.glob("online_job_adverts_*.csv")) + sorted(src.glob("online_job_adverts_*.xlsx"))
     adverts = (
         pd.concat([read_online_adverts(p) for p in advert_files], ignore_index=True)
         if advert_files

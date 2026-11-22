@@ -11,13 +11,13 @@ The numbers are made up. The *layout* copies the files we expect to ingest:
   monthly rows in one two-column table.
 * A wide monthly table of Textkernel *new* online job adverts by region:
   one period column, one column per region, counts rounded to the nearest 5,
-  not seasonally adjusted. ONS publishes this as an xlsx; the exact sheet
-  layout has not been checked yet, so this CSV is our transcription target.
+  not seasonally adjusted, with the same columns as sheet "1.Region NSA" of the
+  ONS workbook (including Total UK, England and Unknown) and the suppressed
+  March 2026 shown as "[x]", as ONS does.
 
-Every fixture title says SYNTHETIC so nobody mistakes it for ONS output.
-Real CDIDs are only used where the series code is well established (AP2Y);
-industry series use placeholder codes (FXV..) until the real codes are
-confirmed against the live dataset. See DATA_SOURCES.md.
+Every fixture title says SYNTHETIC so nobody mistakes it for ONS output. The
+series codes (CDIDs), column names and labelling rules are the real ones,
+checked against the November 2026 ONS downloads; only the numbers are made up.
 
 Run:  python scripts/make_fixtures.py
 """
@@ -59,24 +59,39 @@ def market_shape(t: float) -> float:
     return level
 
 
-# Industry series: code, SIC 2007 section, label, 2018 level (thousands), cycle sensitivity
+# Industry series: real CDID, SIC 2007 section, label, invented 2018 level (thousands), cycle sensitivity.
+# B, D and E are deliberately tiny, like the real ones, so rounding to 0 gets exercised.
 INDUSTRIES = [
-    ("FXV01", "C", "Manufacturing", 62.0, 0.9),
-    ("FXV02", "G", "Wholesale and retail trade", 120.0, 1.1),
-    ("FXV03", "I", "Accommodation and food services", 85.0, 1.8),
-    ("FXV04", "J", "Information and communication", 55.0, 1.2),
-    ("FXV05", "M", "Professional, scientific and technical", 78.0, 1.0),
-    ("FXV06", "Q", "Human health and social work", 135.0, 0.6),
+    ("JP9H", "B", "Mining and quarrying", 1.5, 0.5),
+    ("JP9I", "C", "Manufacturing", 62.0, 0.9),
+    ("JP9J", "D", "Electricity, gas, steam and air conditioning", 3.0, 0.5),
+    ("JP9K", "E", "Water supply, sewerage and waste", 3.5, 0.5),
+    ("JP9L", "F", "Construction", 28.0, 0.9),
+    ("JP9M", "G", "Wholesale and retail trade", 120.0, 1.1),
+    ("JP9N", "H", "Transport and storage", 35.0, 1.2),
+    ("JP9O", "I", "Accommodation and food services", 85.0, 1.8),
+    ("JP9P", "J", "Information and communication", 55.0, 1.2),
+    ("JP9Q", "K", "Financial and insurance", 32.0, 0.8),
+    ("JP9R", "L", "Real estate", 11.0, 0.8),
+    ("JP9S", "M", "Professional, scientific and technical", 78.0, 1.0),
+    ("JP9T", "N", "Administrative and support services", 50.0, 1.1),
+    ("JP9U", "O", "Public administration and defence", 22.0, 0.4),
+    ("JP9V", "P", "Education", 48.0, 0.5),
+    ("JP9W", "Q", "Human health and social work", 135.0, 0.6),
+    ("JP9X", "R", "Arts, entertainment and recreation", 20.0, 1.5),
+    ("JP9Y", "S", "Other service activities", 20.0, 1.0),
 ]
 
+# Column order as in the ONS workbook; only some regions, plus the aggregate and unknown columns.
 REGIONS = [
     ("London", 1.15),
-    ("South East", 1.0),
     ("North West", 0.95),
+    ("South East", 1.0),
     ("West Midlands", 1.05),
     ("Scotland", 0.85),
     ("Wales", 0.9),
 ]
+SUPPRESSED_ADVERT_MONTH = (2026, 3)
 
 
 def ons_header(title: str, cdid: str, unit: str) -> list[list[str]]:
@@ -106,14 +121,17 @@ def ons_rows(monthly: dict[tuple[int, int], float]) -> list[list[str]]:
             if end in monthly:
                 rows.append([f"{y} Q{q}", f"{monthly[end]:.0f}"])
     for (y, m), v in sorted(monthly.items()):
-        start = MONTHS[(m - 3) % 12]
-        rows.append([f"{y} {start}-{MONTHS[m - 1]}", f"{v:.0f}"])
+        # A window is labelled with the year of its FIRST month: Nov 2025-Jan 2026 is "2025 NOV-JAN".
+        start_m = (m - 3) % 12 + 1
+        start_y = y if start_m <= m else y - 1
+        rows.append([f"{start_y} {MONTHS[start_m - 1]}-{MONTHS[m - 1]}", f"{v:.0f}"])
     return rows
 
 
 def write_ons_json(path: Path, title: str, cdid: str, unit: str,
                    monthly: dict[tuple[int, int], float]) -> None:
     years, quarters, months = [], [], []
+    ends = iter(sorted(monthly))   # monthly rows come out of ons_rows in this order
     for row_label, value in ons_rows(monthly):
         if len(row_label) == 4:
             years.append({"date": row_label, "label": row_label, "value": value, "year": row_label})
@@ -121,9 +139,9 @@ def write_ons_json(path: Path, title: str, cdid: str, unit: str,
             quarters.append({"date": row_label, "label": row_label, "value": value,
                              "quarter": row_label[-2:], "year": row_label[:4]})
         else:
-            y, window = row_label.split(" ")
-            end = MONTHS.index(window[-3:]) + 1
-            mid_y, mid_m = (int(y), end - 1) if end > 1 else (int(y) - 1, 12)
+            end_y, end_m = next(ends)
+            # ONS's "date" for a rolling window is its MIDDLE month.
+            mid_y, mid_m = (end_y, end_m - 1) if end_m > 1 else (end_y - 1, 12)
             months.append({"date": f"{mid_y} {MONTHS[mid_m - 1]}", "label": row_label, "value": value,
                            "month": MONTHS[mid_m - 1].title(), "year": str(mid_y)})
     doc = {
@@ -154,15 +172,11 @@ def main() -> None:
         for y, m in month_range(FIRST_MONTH, LAST_MONTH):
             t = (y - 2018) + (m - 1) / 12
             mult = 1 + sens * (market_shape(t) - 1)
-            series[(y, m)] = max(5.0, base * mult * (1 + rng.gauss(0, 0.012)))
+            series[(y, m)] = max(0.0, base * mult * (1 + rng.gauss(0, 0.012)))
         industry_monthly[code] = series
 
-    # Total = named industries plus an "all other industries" remainder.
-    total = {}
-    for y, m in month_range(FIRST_MONTH, LAST_MONTH):
-        t = (y - 2018) + (m - 1) / 12
-        other = 300.0 * market_shape(t) * (1 + rng.gauss(0, 0.01))
-        total[(y, m)] = other + sum(s[(y, m)] for s in industry_monthly.values())
+    # Total = sum of the 18 sections (B-S), as for the real AP2Y.
+    total = {ym: sum(s[ym] for s in industry_monthly.values()) for ym in month_range(FIRST_MONTH, LAST_MONTH)}
 
     write_ons_json(OUT / "ons_timeseries_AP2Y.json",
                    "SYNTHETIC: UK Job Vacancies (thousands) - Total", "AP2Y", "Thousands", total)
@@ -181,17 +195,22 @@ def main() -> None:
         w = csv.writer(fh)
         w.writerow(["SYNTHETIC fixture: new online job adverts by region, monthly counts, "
                     "not seasonally adjusted. Not ONS or Textkernel data."])
-        w.writerow(["Month"] + [r for r, _ in REGIONS])
+        w.writerow(["Month", "Total UK"] + [r for r, _ in REGIONS] + ["England", "Unknown"])
         for y, m in advert_months:
             t = (y - 2018) + (m - 1) / 12
             seasonal = 1 + 0.08 * math.cos(2 * math.pi * (m - 3) / 12)   # spring high, autumn/winter low
             if m == 12:
                 seasonal *= 0.75
-            row = [f"{y}-{m:02d}"]
+            vals = []
             for region, sens in REGIONS:
                 v = region_base[region] * (1 + sens * (market_shape(t) - 1)) * seasonal * (1 + rng.gauss(0, 0.02))
-                row.append(str(int(round(v / 5) * 5)))
-            w.writerow(row)
+                vals.append(int(round(v / 5) * 5))
+            england = sum(v for (r, _), v in zip(REGIONS, vals) if r not in ("Scotland", "Wales"))
+            unknown = int(round(0.005 * sum(vals) / 5) * 5)
+            out = [sum(vals) + unknown] + vals + [england, unknown]
+            if (y, m) == SUPPRESSED_ADVERT_MONTH:
+                out = ["[x]"] * len(out)
+            w.writerow([f"{y}-{m:02d}-01"] + [str(v) for v in out])
 
     print(f"Wrote fixtures to {OUT}")
 

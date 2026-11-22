@@ -1,13 +1,16 @@
-region_label,itl1_code,itl1_name
-North East,TLC,North East (England)
-North West,TLD,North West (England)
-Yorkshire and The Humber,TLE,Yorkshire and The Humber
-East Midlands,TLF,East Midlands (England)
-West Midlands,TLG,West Midlands (England)
-East of England,TLH,East of England
-London,TLI,London
-South East,TLJ,South East (England)
-South West,TLK,South West (England)
-Wales,TLL,Wales
-Scotland,TLM,Scotland
-Northern Ireland,TLN,Northern Ireland
+region_label,itl1_code,itl1_name,role
+North East,TLC,North East (England),region
+North West,TLD,North West (England),region
+Yorkshire and The Humber,TLE,Yorkshire and The Humber,region
+East Midlands,TLF,East Midlands (England),region
+West Midlands,TLG,West Midlands (England),region
+East of England,TLH,East of England,region
+London,TLI,London,region
+South East,TLJ,South East (England),region
+South West,TLK,South West (England),region
+Wales,TLL,Wales,region
+Scotland,TLM,Scotland,region
+Northern Ireland,TLN,Northern Ireland,region
+Total UK,UK,United Kingdom,aggregate
+England,ENG,England,aggregate
+Unknown,UNK,Location unknown,unknown

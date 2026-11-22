@@ -13,6 +13,10 @@ vars:
   # Calendar 2019 = last full pre-pandemic year. Change here only; see README "Method".
   base_start: "2019-01-01"
   base_end: "2019-12-01"
+  # Series whose base-period average is below this (in their own units) are
+  # too small for percentage changes to mean much once ONS rounds them to the
+  # nearest thousand. They stay in the data but are left out of "biggest movers".
+  min_base_for_ranking: 10
 
 models:
   uk_hiring_index:

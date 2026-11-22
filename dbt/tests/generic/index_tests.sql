@@ -8,10 +8,12 @@ having count(*) > 1
 {% endtest %}
 
 
-{% test positive_values(model, column_name) %}
+{% test non_negative(model, column_name) %}
+-- Zero is legitimate: ONS rounds to the nearest thousand, so a sector with
+-- about 1k vacancies (e.g. mining) can show 0. Negative is never valid.
 select *
 from {{ model }}
-where {{ column_name }} <= 0
+where {{ column_name }} < 0
 {% endtest %}
 
 

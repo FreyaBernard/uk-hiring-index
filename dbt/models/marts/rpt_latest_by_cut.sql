@@ -4,14 +4,26 @@
 with latest as (
     select series_id, max(month) as latest_month
     from {{ ref('fct_hiring_index_monthly') }}
+    where value is not null
     group by series_id
 )
 
+, flagged as (
+    select
+        f.*,
+        f.base_value >= {{ var('min_base_for_ranking') }} as is_rankable
+    from {{ ref('fct_hiring_index_monthly') }} as f
+    inner join latest as l
+        on f.series_id = l.series_id and f.month = l.latest_month
+)
+
+-- Ranks are null for series too small to rank (see var min_base_for_ranking).
 select
-    f.*,
-    rank() over (partition by f.cut_type order by f.yoy_pct desc) as yoy_rank_high_to_low,
-    rank() over (partition by f.cut_type order by abs(f.yoy_pct) desc) as yoy_rank_abs,
-    rank() over (partition by f.cut_type order by abs(f.short_term_change_pct) desc) as short_term_rank_abs
-from {{ ref('fct_hiring_index_monthly') }} as f
-inner join latest as l
-    on f.series_id = l.series_id and f.month = l.latest_month
+    *,
+    case when is_rankable then rank() over (partition by cut_type, is_rankable order by yoy_pct desc) end
+        as yoy_rank_high_to_low,
+    case when is_rankable then rank() over (partition by cut_type, is_rankable order by abs(yoy_pct) desc) end
+        as yoy_rank_abs,
+    case when is_rankable then rank() over (partition by cut_type, is_rankable order by abs(short_term_change_pct) desc) end
+        as short_term_rank_abs
+from flagged

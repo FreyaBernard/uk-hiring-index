@@ -119,12 +119,16 @@ so the index shows how hiring demand in that sector compares with before the pan
 ''')
 
 code(r'''
-sec = latest[latest.cut_type == "sector"].sort_values("yoy_pct")
+all_sec = latest[latest.cut_type == "sector"]
+sec = all_sec[all_sec.is_rankable].sort_values("yoy_pct")
+small = all_sec[~all_sec.is_rankable]
 top, bottom = sec.iloc[-1], sec.iloc[0]
 display(Markdown(
     f"Over the year to {window(sec.month.max())}, vacancies did best in **{top.cut_label}** ({moved(top.yoy_pct)}) "
     f"and worst in **{bottom.cut_label}** ({moved(bottom.yoy_pct)}). "
-    f"Of {len(sec)} sectors tracked, {(sec.yoy_pct > 0).sum()} had more vacancies than a year earlier."))
+    f"Of {len(sec)} sectors ranked, {(sec.yoy_pct > 0).sum()} had more vacancies than a year earlier."
+    + (f" Not ranked, because they have only a few thousand vacancies and ONS rounds to the nearest thousand: "
+       f"{', '.join(small.cut_label)}." if len(small) else "")))
 
 fig, ax = plt.subplots(figsize=(8, 0.45 * len(sec) + 0.8))
 colors = [ACCENT if v >= 0 else "#dc2626" for v in sec.yoy_pct]
@@ -154,6 +158,22 @@ Month-on-month moves mostly reflect the calendar.
 
 code(r'''
 reg = latest[latest.cut_type == "region"].sort_values("yoy_pct")
+spans = q("""select flag, note, month_start, month_end from reference.source_quality_flags
+             where source = 'ons_textkernel_online_adverts' order by month_start""")
+if not spans.empty:
+    items = "".join(
+        f"<li><b>{r.flag.capitalize()}</b>, {month(r.month_start)}"
+        + (f" to {month(r.month_end)}" if r.month_start != r.month_end else "") + f": {r.note}</li>"
+        for _, r in spans.iterrows())
+    latest_flag = reg.quality_flag.dropna().unique()
+    display(HTML(
+        '<div style="border-left:4px solid #d97706;background:#fffbeb;padding:8px 14px;margin:8px 0">'
+        '<b>Data quality warnings from ONS for this series</b>'
+        + (f' (<b>the latest month shown is {latest_flag[0]}</b>)' if len(latest_flag) else '')
+        + f'<ul style="margin:6px 0">{items}</ul>'
+        'Textkernel has also revised its location classification back to 2017, which ONS says can cause '
+        'step changes. Year-on-year comparisons are more reliable than comparisons with 2019, but a comparison '
+        'between an imputed month and a normal one is still shaky.</div>'))
 if reg.empty:
     display(Markdown("_No regional data in this build._"))
 else:
@@ -174,15 +194,16 @@ else:
     plt.tight_layout(); plt.show()
 
     hist = history[history.cut_type == "region"].copy()
-    hist["rolling_12m"] = hist.groupby("series_id")["value"].transform(lambda s: s.rolling(12).mean())
+    # min_periods=11 bridges a single suppressed month instead of blanking the next year.
+    hist["rolling_12m"] = hist.groupby("series_id")["value"].transform(lambda s: s.rolling(12, min_periods=11).mean())
     base = hist[hist.month.dt.year == 2019].groupby("series_id")["value"].mean()
     hist["rolling_index"] = 100 * hist.rolling_12m / hist.series_id.map(base)
     fig, ax = plt.subplots(figsize=(8, 3.2))
     ax.axhline(100, color=MUTED, lw=1, ls="--")
     for sid, g in hist.groupby("series_id"):
         ax.plot(g.month, g.rolling_index, lw=1.5, label=g.cut_label.iloc[0])
-    ax.set_title("New adverts, 12-month rolling total, 2019 = 100", loc="left", color=INK)
-    ax.legend(fontsize=8, ncol=3, frameon=False)
+    ax.set_title("New adverts, 12-month rolling average, 2019 = 100", loc="left", color=INK)
+    ax.legend(fontsize=7, ncol=4, frameon=False)
     plt.tight_layout(); plt.show()
 ''')
 
@@ -215,6 +236,9 @@ md(r'''
 - **Headline:** ONS Vacancy Survey total vacancies (AP2Y), seasonally adjusted by ONS. We apply no further adjustment.
 - **Sectors:** ONS vacancies by industry (VACS02), seasonally adjusted by ONS.
 - **Regions:** ONS Textkernel new online job adverts, not seasonally adjusted; compared year on year.
+  Months ONS suppressed are kept as gaps; months ONS partly imputed are flagged.
+- **Small sectors** (2019 average under 10,000 vacancies) are shown but not ranked: rounding to the nearest
+  thousand makes their percentage changes meaningless.
 - **Changes** are percentage changes in the underlying level, so they are the same whether measured on the index or the raw figure.
 - **Code and tests:** the whole pipeline is open, and every number in this report is produced by a dbt model with tests.
 
