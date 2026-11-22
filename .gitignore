@@ -17,3 +17,6 @@ logs/
 
 # Rendered reports are build outputs
 report/output/
+
+# dbt local user id
+dbt/.user.yml
