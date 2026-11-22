@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local warehouse and real downloads stay out of git until Freya decides otherwise
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+data/raw/*
+!data/raw/.gitkeep
+
+# dbt artefacts
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+
+# Rendered reports are build outputs
+report/output/
