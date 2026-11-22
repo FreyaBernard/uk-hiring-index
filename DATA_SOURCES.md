@@ -1,6 +1,6 @@
 # Data sources: open UK labour-demand data
 
-This survey was checked against official pages on **22 November 2026**. Nothing was downloaded: only HTML pages, dataset landing pages, API documentation and terms pages were read. Where a fact could not be confirmed on an official page it is marked **unverified**. Re-check anything marked that way before relying on it.
+This survey was checked against official pages on **22 November 2026**. Later that day, with Freya's approval, the core files were downloaded (see [the last section](#downloaded-files)) and the facts marked *(confirmed from download)* were checked against them. Where a fact could not be confirmed it is marked **unverified**. Re-check anything marked that way before relying on it.
 
 ## Summary
 
@@ -35,7 +35,7 @@ This survey was checked against official pages on **22 November 2026**. Nothing 
   - `https://www.ons.gov.uk/<series uri>/data` returns JSON. For AP2Y the series URI is `/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ap2y/lms`.
   - `https://api.beta.ons.gov.uk/v1/data?uri=<series uri>` returns the same JSON.
   - `https://api.beta.ons.gov.uk/v1/search?content_type=timeseries&cdids=AP2Y` finds series.
-  - The CSV download (`/generator?format=csv&uri=…`) is still linked on the series page but was not fetched, so whether it works is **unverified**.
+  - The CSV download (`/generator?format=csv&uri=…`) is still linked on the series page. It was not fetched, because the pipeline uses the JSON, so whether it works is **unverified**.
   - The old v0 API has been [retired](https://developer.ons.gov.uk/retirement/v0api/).
   - Rate limits: 120 requests per 10 seconds and 200 per minute. Exceeding them returns HTTP 429, and ignoring that can earn a block of up to an hour. ONS asks automated clients to send an identifying User-Agent ([bots page](https://developer.ons.gov.uk/bots/)).
   - No API key was needed for any of these calls. No official statement says none is required.
@@ -43,13 +43,15 @@ This survey was checked against official pages on **22 November 2026**. Nothing 
   - In the JSON, each monthly record has `date: "2026 SEP"` and `label: "2026 AUG-OCT"`.
   - `date` is the **middle** month of the 3-month window.
   - The pipeline keys on `label` and dates each observation by its **last** month, which is how ONS describes it ("August to October 2026").
-  - **Unverified:** which year the label carries for a window that crosses a year boundary (e.g. "NOV-JAN"). The fixture assumes the year of the last month. The `no_month_gaps` and `unique_combination` dbt tests fail if the real files do it differently.
+  - A window that crosses a year boundary carries its **first** month's year *(confirmed from download)*. "2001 NOV-JAN" has `date` "2001 DEC" and sits between "2001 OCT-DEC" and "2001 DEC-FEB", so it ends in January 2002.
+  - The JSON `unit` field is empty for AP2Y, even though the values are thousands *(confirmed from download)*.
 - **Quality notes:**
   - The response rate was 76.3% in Oct 2026, against an 80% target.
   - The 95% confidence interval is about ±32k on the level, so month-to-month moves of a few thousand are noise.
   - The latest month is an early estimate.
   - ONS notes a methods change in July 2026; its effect on the series is **unverified**.
-- **Industry CDIDs:** The CDIDs for the VACS02 industry series have **not been confirmed yet**. The fixture uses placeholder codes `FXV01`–`FXV06`, and `dbt/seeds/series_registry.csv` flags them `cdid_confirmed = false`. The report counts unconfirmed series and says so.
+- **Industry CDIDs** *(confirmed from download, VACS02 Nov 2026)*: `JP9H`–`JP9Y` for SIC sections B–S. Each is in the LMS dataset at `/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/<cdid>/lms`. `JP9Z` is total services (G–S) and is not used. The VACS02 workbook also has a "job openings rate" sheet, `N4JE`–`N4JX`.
+- **Rounding** *(confirmed from download)*: values are whole thousands. Mining (B), energy (D) and water (E) average 1–4k, and mining reads 0 for Jun–Sep 2020.
 
 ## 2. ONS / Textkernel new online job adverts: the regional cut
 
@@ -60,7 +62,17 @@ This survey was checked against official pages on **22 November 2026**. Nothing 
   - It is **not an index** and **not seasonally adjusted**.
   - History starts around Jan 2018.
 - **Breakdowns:** 12 UK countries and English regions, which line up with ITL1. Occupation is coded to SOC 2020. There is no industry breakdown.
-- **Format:** Monthly xlsx. **The exact sheet layout is unverified.** `data/fixtures/online_job_adverts_by_region.csv` is a guess at the shape (one period column, one column per region). Expect to adjust `pipeline/ingest.py` once the real file has been seen.
+- **Format** *(confirmed from download, release of 22 Oct 2026)*:
+  - The xlsx has sheets "Cover", "Contents", "Notes", "1.Region NSA", "2.Occupation 2-Digit NSA" and "3.Occupation 4-Digit NSA".
+  - In "1.Region NSA", the header row reads `Month, Total UK, <9 English regions>, England, Scotland, Wales, Northern Ireland, Unknown`.
+  - Months run from Jan 2018 to Sep 2026, as dates.
+  - Unavailable values are marked `[x]`.
+  - The file name changes each release, so `pipeline/fetch.py` reads the link from the dataset page.
+- **Notes in the workbook** *(confirmed from download)*:
+  - Oct 2025–Feb 2026 and Jun–Sep 2026 are **partially imputed**, because ONS couldn't get accurate data from a major source.
+  - **Mar 2026 is suppressed.**
+  - English regions don't sum to England, because some adverts are assigned only to country level.
+  - Textkernel's methodology and taxonomy revisions back to 2017 can cause step changes. For example, London's level is far below its 2019 average while most regions are above theirs.
 - **More detailed sister release:** "Labour demand volumes by SOC 2020" adds local authority and ITL2 geography, 4-digit SOC, and both stock and flow measures from 2017 ([user guide](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/methodologies/measuringlabourdemandvolumesacrosstheukusingtextkerneldatauserguide)).
 - **Caveats from the user guide:**
   - Adverts are not vacancies. The Aug 2024 advert stock was 1.43m, against 860k in the Vacancy Survey.
@@ -120,12 +132,12 @@ Milestone 1 implements sources 1 and 2.
 
 **Not recommended:** Adzuna and Reed (key, terms and redistribution problems), and anything that would splice the Adzuna and Textkernel advert series.
 
-## Files to download (waiting for Freya's go-ahead)
+## Downloaded files
 
-Nothing has been downloaded. These are the first real files the pipeline would need. Sizes are estimates; check them before downloading.
+These were downloaded on 22 Nov 2026 with Freya's approval. They are git-ignored in `data/raw/`, and `python -m pipeline.fetch` re-downloads them.
 
-| File | Source URL | Format | Expected size | Save as |
-|---|---|---|---|---|
-| AP2Y total vacancies | `https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ap2y/lms/data` | JSON | about 100 KB | `data/raw/ons_timeseries_AP2Y.json` |
-| VACS02 vacancies by industry | [dataset page](https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/datasets/vacanciesbyindustryvacs02) | xlsx | about 100–300 KB | Used only to read the 18 industry CDIDs. Then fetch each one as `/data` JSON (about 100 KB each). |
-| Textkernel new online job adverts | [dataset page](https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/textkernelnewonlinejobadverts) | xlsx | about 0.5–2 MB (unverified) | Inspect it, then export the regional sheet to `data/raw/online_job_adverts_by_region.csv` |
+| File | Source | Size |
+|---|---|---|
+| `ons_timeseries_AP2Y.json` and 18 × `ons_timeseries_JP9?.json` | ONS `<series uri>/data`, LMS dataset, release of 17 Nov 2026 | about 95 KB each |
+| `online_job_adverts_textkernel.xlsx` | `newonlinejobadvertsdatasetbytextkernel221026.xlsx`, release of 22 Oct 2026 | 365 KB |
+| VACS02 `vacs02nov2026.xlsx` | Read once to get the industry CDIDs, then deleted | 197 KB |
