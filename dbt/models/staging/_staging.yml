@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_ons__timeseries
+    description: ONS time series observations with period labels parsed into a frequency and reference month.
+    columns:
+      - name: cdid
+        data_tests: [not_null]
+      - name: frequency
+        description: Null means an unrecognised period label, which fails the build.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["annual", "quarterly", "monthly", "rolling_three_month"]
+      - name: reference_month
+        data_tests: [not_null]
+      - name: value
+        description: Null when ONS publishes a blank or a suppression marker; see value_text.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["cdid", "period_label"]
+
+  - name: stg_ons__timeseries_metadata
+    columns:
+      - name: cdid
+        data_tests: [unique, not_null]
+
+  - name: stg_ons__online_adverts
+    columns:
+      - name: month
+        description: Null means an unrecognised period format, which fails the build.
+        data_tests: [not_null]
+      - name: region_label
+        description: Must match a row in the region registry, so a renamed region in a new release fails loudly.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('region_registry')
+                field: region_label
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["month", "region_label"]

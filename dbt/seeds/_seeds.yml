@@ -1,0 +1,30 @@
+version: 2
+
+seeds:
+  - name: series_registry
+    description: >
+      Which ONS time series feed the index and how each one is classified.
+      Rows with cdid_confirmed = false use placeholder codes from the fixtures;
+      replace them with the real CDIDs once the live dataset has been checked.
+    config:
+      column_types:
+        seasonally_adjusted: boolean
+        rolling_three_month: boolean
+        cdid_confirmed: boolean
+    columns:
+      - name: cdid
+        data_tests: [unique, not_null]
+      - name: series_id
+        data_tests: [unique, not_null]
+      - name: cut_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["total", "sector"]
+  - name: region_registry
+    description: UK ITL1 regions, keyed by the label used in the online adverts table.
+    columns:
+      - name: region_label
+        data_tests: [unique, not_null]
+      - name: itl1_code
+        data_tests: [unique, not_null]

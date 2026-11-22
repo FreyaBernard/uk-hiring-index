@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: fct_hiring_index_monthly
+    description: >
+      One row per series per month. index_value = 100 * value / (average value
+      over the base period). Changes are percentage changes in the underlying
+      value, which are identical to changes in the index.
+    columns:
+      - name: series_id
+        data_tests: [not_null]
+      - name: cut_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["total", "sector", "region"]
+      - name: month
+        data_tests: [not_null]
+      - name: value
+        data_tests:
+          - not_null
+          - positive_values
+      - name: base_value
+        description: Null would mean the series has no data in the base period.
+        data_tests: [not_null]
+      - name: base_months
+        description: Every series must cover the whole base period, or its index is not comparable.
+        data_tests:
+          - base_period_complete
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["series_id", "month"]
+      - no_month_gaps:
+          arguments:
+            group_by: series_id
+            month_column: month
+
+  - name: rpt_latest_by_cut
+    description: Latest month per series with within-cut rankings, for the report's "biggest movers".
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["series_id"]
+
+  - name: rpt_release_summary
+    description: Single-row headline and provenance for the monthly report.
+    data_tests:
+      - exactly_one_row

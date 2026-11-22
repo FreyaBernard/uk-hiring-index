@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables written by pipeline/ingest.py. Replaced in full on every run.
+    schema: raw
+    tables:
+      - name: ons_timeseries_metadata
+        description: One row per ONS time series file (the quoted metadata block at the top of the CSV).
+      - name: ons_timeseries_observations
+        description: Every observation row from every ONS time series file, values still as text.
+      - name: online_adverts_monthly
+        description: Monthly new online job adverts by region, melted from the wide source table.

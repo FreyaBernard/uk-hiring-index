@@ -1,0 +1,9 @@
+uk_hiring_index:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      # run.py sets HIRING_INDEX_DB to an absolute path. The default works when
+      # dbt is run from inside the dbt/ folder.
+      path: "{{ env_var('HIRING_INDEX_DB', '../warehouse/hiring_index.duckdb') }}"
+      threads: 4

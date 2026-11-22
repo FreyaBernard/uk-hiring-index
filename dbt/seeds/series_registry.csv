@@ -1,0 +1,8 @@
+cdid,series_id,source,cut_type,cut_code,cut_label,seasonally_adjusted,rolling_three_month,cdid_confirmed
+AP2Y,VAC_UK,ons_vacancy_survey,total,UK,United Kingdom,true,true,true
+FXV01,VAC_SIC_C,ons_vacancy_survey,sector,C,Manufacturing,true,true,false
+FXV02,VAC_SIC_G,ons_vacancy_survey,sector,G,Wholesale and retail trade,true,true,false
+FXV03,VAC_SIC_I,ons_vacancy_survey,sector,I,Accommodation and food services,true,true,false
+FXV04,VAC_SIC_J,ons_vacancy_survey,sector,J,Information and communication,true,true,false
+FXV05,VAC_SIC_M,ons_vacancy_survey,sector,M,"Professional, scientific and technical",true,true,false
+FXV06,VAC_SIC_Q,ons_vacancy_survey,sector,Q,Human health and social work,true,true,false

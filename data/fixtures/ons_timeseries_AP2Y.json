@@ -1,0 +1,1054 @@
+{
+ "description": {
+  "cdid": "AP2Y",
+  "title": "SYNTHETIC: UK Job Vacancies (thousands) - Total",
+  "datasetId": "FIXTURE",
+  "unit": "Thousands",
+  "releaseDate": "2026-11-17T00:00:00.000Z",
+  "nextRelease": "15 December 2026"
+ },
+ "notes": [
+  "Synthetic fixture for pipeline development. Not ONS data."
+ ],
+ "years": [
+  {
+   "date": "2018",
+   "label": "2018",
+   "value": "834",
+   "year": "2018"
+  },
+  {
+   "date": "2019",
+   "label": "2019",
+   "value": "836",
+   "year": "2019"
+  },
+  {
+   "date": "2020",
+   "label": "2020",
+   "value": "654",
+   "year": "2020"
+  },
+  {
+   "date": "2021",
+   "label": "2021",
+   "value": "977",
+   "year": "2021"
+  },
+  {
+   "date": "2022",
+   "label": "2022",
+   "value": "1298",
+   "year": "2022"
+  },
+  {
+   "date": "2023",
+   "label": "2023",
+   "value": "932",
+   "year": "2023"
+  },
+  {
+   "date": "2024",
+   "label": "2024",
+   "value": "808",
+   "year": "2024"
+  },
+  {
+   "date": "2025",
+   "label": "2025",
+   "value": "779",
+   "year": "2025"
+  }
+ ],
+ "quarters": [
+  {
+   "date": "2018 Q1",
+   "label": "2018 Q1",
+   "value": "834",
+   "quarter": "Q1",
+   "year": "2018"
+  },
+  {
+   "date": "2018 Q2",
+   "label": "2018 Q2",
+   "value": "832",
+   "quarter": "Q2",
+   "year": "2018"
+  },
+  {
+   "date": "2018 Q3",
+   "label": "2018 Q3",
+   "value": "839",
+   "quarter": "Q3",
+   "year": "2018"
+  },
+  {
+   "date": "2018 Q4",
+   "label": "2018 Q4",
+   "value": "829",
+   "quarter": "Q4",
+   "year": "2018"
+  },
+  {
+   "date": "2019 Q1",
+   "label": "2019 Q1",
+   "value": "842",
+   "quarter": "Q1",
+   "year": "2019"
+  },
+  {
+   "date": "2019 Q2",
+   "label": "2019 Q2",
+   "value": "840",
+   "quarter": "Q2",
+   "year": "2019"
+  },
+  {
+   "date": "2019 Q3",
+   "label": "2019 Q3",
+   "value": "832",
+   "quarter": "Q3",
+   "year": "2019"
+  },
+  {
+   "date": "2019 Q4",
+   "label": "2019 Q4",
+   "value": "825",
+   "quarter": "Q4",
+   "year": "2019"
+  },
+  {
+   "date": "2020 Q1",
+   "label": "2020 Q1",
+   "value": "599",
+   "quarter": "Q1",
+   "year": "2020"
+  },
+  {
+   "date": "2020 Q2",
+   "label": "2020 Q2",
+   "value": "404",
+   "quarter": "Q2",
+   "year": "2020"
+  },
+  {
+   "date": "2020 Q3",
+   "label": "2020 Q3",
+   "value": "785",
+   "quarter": "Q3",
+   "year": "2020"
+  },
+  {
+   "date": "2020 Q4",
+   "label": "2020 Q4",
+   "value": "849",
+   "quarter": "Q4",
+   "year": "2020"
+  },
+  {
+   "date": "2021 Q1",
+   "label": "2021 Q1",
+   "value": "870",
+   "quarter": "Q1",
+   "year": "2021"
+  },
+  {
+   "date": "2021 Q2",
+   "label": "2021 Q2",
+   "value": "924",
+   "quarter": "Q2",
+   "year": "2021"
+  },
+  {
+   "date": "2021 Q3",
+   "label": "2021 Q3",
+   "value": "1043",
+   "quarter": "Q3",
+   "year": "2021"
+  },
+  {
+   "date": "2021 Q4",
+   "label": "2021 Q4",
+   "value": "1186",
+   "quarter": "Q4",
+   "year": "2021"
+  },
+  {
+   "date": "2022 Q1",
+   "label": "2022 Q1",
+   "value": "1327",
+   "quarter": "Q1",
+   "year": "2022"
+  },
+  {
+   "date": "2022 Q2",
+   "label": "2022 Q2",
+   "value": "1368",
+   "quarter": "Q2",
+   "year": "2022"
+  },
+  {
+   "date": "2022 Q3",
+   "label": "2022 Q3",
+   "value": "1295",
+   "quarter": "Q3",
+   "year": "2022"
+  },
+  {
+   "date": "2022 Q4",
+   "label": "2022 Q4",
+   "value": "1180",
+   "quarter": "Q4",
+   "year": "2022"
+  },
+  {
+   "date": "2023 Q1",
+   "label": "2023 Q1",
+   "value": "1024",
+   "quarter": "Q1",
+   "year": "2023"
+  },
+  {
+   "date": "2023 Q2",
+   "label": "2023 Q2",
+   "value": "918",
+   "quarter": "Q2",
+   "year": "2023"
+  },
+  {
+   "date": "2023 Q3",
+   "label": "2023 Q3",
+   "value": "862",
+   "quarter": "Q3",
+   "year": "2023"
+  },
+  {
+   "date": "2023 Q4",
+   "label": "2023 Q4",
+   "value": "831",
+   "quarter": "Q4",
+   "year": "2023"
+  },
+  {
+   "date": "2024 Q1",
+   "label": "2024 Q1",
+   "value": "817",
+   "quarter": "Q1",
+   "year": "2024"
+  },
+  {
+   "date": "2024 Q2",
+   "label": "2024 Q2",
+   "value": "805",
+   "quarter": "Q2",
+   "year": "2024"
+  },
+  {
+   "date": "2024 Q3",
+   "label": "2024 Q3",
+   "value": "809",
+   "quarter": "Q3",
+   "year": "2024"
+  },
+  {
+   "date": "2024 Q4",
+   "label": "2024 Q4",
+   "value": "791",
+   "quarter": "Q4",
+   "year": "2024"
+  },
+  {
+   "date": "2025 Q1",
+   "label": "2025 Q1",
+   "value": "793",
+   "quarter": "Q1",
+   "year": "2025"
+  },
+  {
+   "date": "2025 Q2",
+   "label": "2025 Q2",
+   "value": "781",
+   "quarter": "Q2",
+   "year": "2025"
+  },
+  {
+   "date": "2025 Q3",
+   "label": "2025 Q3",
+   "value": "770",
+   "quarter": "Q3",
+   "year": "2025"
+  },
+  {
+   "date": "2025 Q4",
+   "label": "2025 Q4",
+   "value": "766",
+   "quarter": "Q4",
+   "year": "2025"
+  },
+  {
+   "date": "2026 Q1",
+   "label": "2026 Q1",
+   "value": "747",
+   "quarter": "Q1",
+   "year": "2026"
+  },
+  {
+   "date": "2026 Q2",
+   "label": "2026 Q2",
+   "value": "752",
+   "quarter": "Q2",
+   "year": "2026"
+  },
+  {
+   "date": "2026 Q3",
+   "label": "2026 Q3",
+   "value": "740",
+   "quarter": "Q3",
+   "year": "2026"
+  }
+ ],
+ "months": [
+  {
+   "date": "2017 DEC",
+   "label": "2018 NOV-JAN",
+   "value": "836",
+   "month": "Dec",
+   "year": "2017"
+  },
+  {
+   "date": "2018 JAN",
+   "label": "2018 DEC-FEB",
+   "value": "833",
+   "month": "Jan",
+   "year": "2018"
+  },
+  {
+   "date": "2018 FEB",
+   "label": "2018 JAN-MAR",
+   "value": "834",
+   "month": "Feb",
+   "year": "2018"
+  },
+  {
+   "date": "2018 MAR",
+   "label": "2018 FEB-APR",
+   "value": "834",
+   "month": "Mar",
+   "year": "2018"
+  },
+  {
+   "date": "2018 APR",
+   "label": "2018 MAR-MAY",
+   "value": "836",
+   "month": "Apr",
+   "year": "2018"
+  },
+  {
+   "date": "2018 MAY",
+   "label": "2018 APR-JUN",
+   "value": "832",
+   "month": "May",
+   "year": "2018"
+  },
+  {
+   "date": "2018 JUN",
+   "label": "2018 MAY-JUL",
+   "value": "834",
+   "month": "Jun",
+   "year": "2018"
+  },
+  {
+   "date": "2018 JUL",
+   "label": "2018 JUN-AUG",
+   "value": "828",
+   "month": "Jul",
+   "year": "2018"
+  },
+  {
+   "date": "2018 AUG",
+   "label": "2018 JUL-SEP",
+   "value": "839",
+   "month": "Aug",
+   "year": "2018"
+  },
+  {
+   "date": "2018 SEP",
+   "label": "2018 AUG-OCT",
+   "value": "835",
+   "month": "Sep",
+   "year": "2018"
+  },
+  {
+   "date": "2018 OCT",
+   "label": "2018 SEP-NOV",
+   "value": "833",
+   "month": "Oct",
+   "year": "2018"
+  },
+  {
+   "date": "2018 NOV",
+   "label": "2018 OCT-DEC",
+   "value": "829",
+   "month": "Nov",
+   "year": "2018"
+  },
+  {
+   "date": "2018 DEC",
+   "label": "2019 NOV-JAN",
+   "value": "834",
+   "month": "Dec",
+   "year": "2018"
+  },
+  {
+   "date": "2019 JAN",
+   "label": "2019 DEC-FEB",
+   "value": "837",
+   "month": "Jan",
+   "year": "2019"
+  },
+  {
+   "date": "2019 FEB",
+   "label": "2019 JAN-MAR",
+   "value": "842",
+   "month": "Feb",
+   "year": "2019"
+  },
+  {
+   "date": "2019 MAR",
+   "label": "2019 FEB-APR",
+   "value": "840",
+   "month": "Mar",
+   "year": "2019"
+  },
+  {
+   "date": "2019 APR",
+   "label": "2019 MAR-MAY",
+   "value": "843",
+   "month": "Apr",
+   "year": "2019"
+  },
+  {
+   "date": "2019 MAY",
+   "label": "2019 APR-JUN",
+   "value": "840",
+   "month": "May",
+   "year": "2019"
+  },
+  {
+   "date": "2019 JUN",
+   "label": "2019 MAY-JUL",
+   "value": "834",
+   "month": "Jun",
+   "year": "2019"
+  },
+  {
+   "date": "2019 JUL",
+   "label": "2019 JUN-AUG",
+   "value": "834",
+   "month": "Jul",
+   "year": "2019"
+  },
+  {
+   "date": "2019 AUG",
+   "label": "2019 JUL-SEP",
+   "value": "832",
+   "month": "Aug",
+   "year": "2019"
+  },
+  {
+   "date": "2019 SEP",
+   "label": "2019 AUG-OCT",
+   "value": "834",
+   "month": "Sep",
+   "year": "2019"
+  },
+  {
+   "date": "2019 OCT",
+   "label": "2019 SEP-NOV",
+   "value": "831",
+   "month": "Oct",
+   "year": "2019"
+  },
+  {
+   "date": "2019 NOV",
+   "label": "2019 OCT-DEC",
+   "value": "825",
+   "month": "Nov",
+   "year": "2019"
+  },
+  {
+   "date": "2019 DEC",
+   "label": "2020 NOV-JAN",
+   "value": "798",
+   "month": "Dec",
+   "year": "2019"
+  },
+  {
+   "date": "2020 JAN",
+   "label": "2020 DEC-FEB",
+   "value": "731",
+   "month": "Jan",
+   "year": "2020"
+  },
+  {
+   "date": "2020 FEB",
+   "label": "2020 JAN-MAR",
+   "value": "599",
+   "month": "Feb",
+   "year": "2020"
+  },
+  {
+   "date": "2020 MAR",
+   "label": "2020 FEB-APR",
+   "value": "446",
+   "month": "Mar",
+   "year": "2020"
+  },
+  {
+   "date": "2020 APR",
+   "label": "2020 MAR-MAY",
+   "value": "364",
+   "month": "Apr",
+   "year": "2020"
+  },
+  {
+   "date": "2020 MAY",
+   "label": "2020 APR-JUN",
+   "value": "404",
+   "month": "May",
+   "year": "2020"
+  },
+  {
+   "date": "2020 JUN",
+   "label": "2020 MAY-JUL",
+   "value": "534",
+   "month": "Jun",
+   "year": "2020"
+  },
+  {
+   "date": "2020 JUL",
+   "label": "2020 JUN-AUG",
+   "value": "681",
+   "month": "Jul",
+   "year": "2020"
+  },
+  {
+   "date": "2020 AUG",
+   "label": "2020 JUL-SEP",
+   "value": "785",
+   "month": "Aug",
+   "year": "2020"
+  },
+  {
+   "date": "2020 SEP",
+   "label": "2020 AUG-OCT",
+   "value": "822",
+   "month": "Sep",
+   "year": "2020"
+  },
+  {
+   "date": "2020 OCT",
+   "label": "2020 SEP-NOV",
+   "value": "832",
+   "month": "Oct",
+   "year": "2020"
+  },
+  {
+   "date": "2020 NOV",
+   "label": "2020 OCT-DEC",
+   "value": "849",
+   "month": "Nov",
+   "year": "2020"
+  },
+  {
+   "date": "2020 DEC",
+   "label": "2021 NOV-JAN",
+   "value": "848",
+   "month": "Dec",
+   "year": "2020"
+  },
+  {
+   "date": "2021 JAN",
+   "label": "2021 DEC-FEB",
+   "value": "859",
+   "month": "Jan",
+   "year": "2021"
+  },
+  {
+   "date": "2021 FEB",
+   "label": "2021 JAN-MAR",
+   "value": "870",
+   "month": "Feb",
+   "year": "2021"
+  },
+  {
+   "date": "2021 MAR",
+   "label": "2021 FEB-APR",
+   "value": "891",
+   "month": "Mar",
+   "year": "2021"
+  },
+  {
+   "date": "2021 APR",
+   "label": "2021 MAR-MAY",
+   "value": "912",
+   "month": "Apr",
+   "year": "2021"
+  },
+  {
+   "date": "2021 MAY",
+   "label": "2021 APR-JUN",
+   "value": "924",
+   "month": "May",
+   "year": "2021"
+  },
+  {
+   "date": "2021 JUN",
+   "label": "2021 MAY-JUL",
+   "value": "961",
+   "month": "Jun",
+   "year": "2021"
+  },
+  {
+   "date": "2021 JUL",
+   "label": "2021 JUN-AUG",
+   "value": "1003",
+   "month": "Jul",
+   "year": "2021"
+  },
+  {
+   "date": "2021 AUG",
+   "label": "2021 JUL-SEP",
+   "value": "1043",
+   "month": "Aug",
+   "year": "2021"
+  },
+  {
+   "date": "2021 SEP",
+   "label": "2021 AUG-OCT",
+   "value": "1090",
+   "month": "Sep",
+   "year": "2021"
+  },
+  {
+   "date": "2021 OCT",
+   "label": "2021 SEP-NOV",
+   "value": "1141",
+   "month": "Oct",
+   "year": "2021"
+  },
+  {
+   "date": "2021 NOV",
+   "label": "2021 OCT-DEC",
+   "value": "1186",
+   "month": "Nov",
+   "year": "2021"
+  },
+  {
+   "date": "2021 DEC",
+   "label": "2022 NOV-JAN",
+   "value": "1244",
+   "month": "Dec",
+   "year": "2021"
+  },
+  {
+   "date": "2022 JAN",
+   "label": "2022 DEC-FEB",
+   "value": "1274",
+   "month": "Jan",
+   "year": "2022"
+  },
+  {
+   "date": "2022 FEB",
+   "label": "2022 JAN-MAR",
+   "value": "1327",
+   "month": "Feb",
+   "year": "2022"
+  },
+  {
+   "date": "2022 MAR",
+   "label": "2022 FEB-APR",
+   "value": "1345",
+   "month": "Mar",
+   "year": "2022"
+  },
+  {
+   "date": "2022 APR",
+   "label": "2022 MAR-MAY",
+   "value": "1355",
+   "month": "Apr",
+   "year": "2022"
+  },
+  {
+   "date": "2022 MAY",
+   "label": "2022 APR-JUN",
+   "value": "1368",
+   "month": "May",
+   "year": "2022"
+  },
+  {
+   "date": "2022 JUN",
+   "label": "2022 MAY-JUL",
+   "value": "1362",
+   "month": "Jun",
+   "year": "2022"
+  },
+  {
+   "date": "2022 JUL",
+   "label": "2022 JUN-AUG",
+   "value": "1332",
+   "month": "Jul",
+   "year": "2022"
+  },
+  {
+   "date": "2022 AUG",
+   "label": "2022 JUL-SEP",
+   "value": "1295",
+   "month": "Aug",
+   "year": "2022"
+  },
+  {
+   "date": "2022 SEP",
+   "label": "2022 AUG-OCT",
+   "value": "1273",
+   "month": "Sep",
+   "year": "2022"
+  },
+  {
+   "date": "2022 OCT",
+   "label": "2022 SEP-NOV",
+   "value": "1221",
+   "month": "Oct",
+   "year": "2022"
+  },
+  {
+   "date": "2022 NOV",
+   "label": "2022 OCT-DEC",
+   "value": "1180",
+   "month": "Nov",
+   "year": "2022"
+  },
+  {
+   "date": "2022 DEC",
+   "label": "2023 NOV-JAN",
+   "value": "1116",
+   "month": "Dec",
+   "year": "2022"
+  },
+  {
+   "date": "2023 JAN",
+   "label": "2023 DEC-FEB",
+   "value": "1069",
+   "month": "Jan",
+   "year": "2023"
+  },
+  {
+   "date": "2023 FEB",
+   "label": "2023 JAN-MAR",
+   "value": "1024",
+   "month": "Feb",
+   "year": "2023"
+  },
+  {
+   "date": "2023 MAR",
+   "label": "2023 FEB-APR",
+   "value": "982",
+   "month": "Mar",
+   "year": "2023"
+  },
+  {
+   "date": "2023 APR",
+   "label": "2023 MAR-MAY",
+   "value": "947",
+   "month": "Apr",
+   "year": "2023"
+  },
+  {
+   "date": "2023 MAY",
+   "label": "2023 APR-JUN",
+   "value": "918",
+   "month": "May",
+   "year": "2023"
+  },
+  {
+   "date": "2023 JUN",
+   "label": "2023 MAY-JUL",
+   "value": "889",
+   "month": "Jun",
+   "year": "2023"
+  },
+  {
+   "date": "2023 JUL",
+   "label": "2023 JUN-AUG",
+   "value": "870",
+   "month": "Jul",
+   "year": "2023"
+  },
+  {
+   "date": "2023 AUG",
+   "label": "2023 JUL-SEP",
+   "value": "862",
+   "month": "Aug",
+   "year": "2023"
+  },
+  {
+   "date": "2023 SEP",
+   "label": "2023 AUG-OCT",
+   "value": "845",
+   "month": "Sep",
+   "year": "2023"
+  },
+  {
+   "date": "2023 OCT",
+   "label": "2023 SEP-NOV",
+   "value": "835",
+   "month": "Oct",
+   "year": "2023"
+  },
+  {
+   "date": "2023 NOV",
+   "label": "2023 OCT-DEC",
+   "value": "831",
+   "month": "Nov",
+   "year": "2023"
+  },
+  {
+   "date": "2023 DEC",
+   "label": "2024 NOV-JAN",
+   "value": "829",
+   "month": "Dec",
+   "year": "2023"
+  },
+  {
+   "date": "2024 JAN",
+   "label": "2024 DEC-FEB",
+   "value": "819",
+   "month": "Jan",
+   "year": "2024"
+  },
+  {
+   "date": "2024 FEB",
+   "label": "2024 JAN-MAR",
+   "value": "817",
+   "month": "Feb",
+   "year": "2024"
+  },
+  {
+   "date": "2024 MAR",
+   "label": "2024 FEB-APR",
+   "value": "817",
+   "month": "Mar",
+   "year": "2024"
+  },
+  {
+   "date": "2024 APR",
+   "label": "2024 MAR-MAY",
+   "value": "806",
+   "month": "Apr",
+   "year": "2024"
+  },
+  {
+   "date": "2024 MAY",
+   "label": "2024 APR-JUN",
+   "value": "805",
+   "month": "May",
+   "year": "2024"
+  },
+  {
+   "date": "2024 JUN",
+   "label": "2024 MAY-JUL",
+   "value": "802",
+   "month": "Jun",
+   "year": "2024"
+  },
+  {
+   "date": "2024 JUL",
+   "label": "2024 JUN-AUG",
+   "value": "802",
+   "month": "Jul",
+   "year": "2024"
+  },
+  {
+   "date": "2024 AUG",
+   "label": "2024 JUL-SEP",
+   "value": "809",
+   "month": "Aug",
+   "year": "2024"
+  },
+  {
+   "date": "2024 SEP",
+   "label": "2024 AUG-OCT",
+   "value": "801",
+   "month": "Sep",
+   "year": "2024"
+  },
+  {
+   "date": "2024 OCT",
+   "label": "2024 SEP-NOV",
+   "value": "793",
+   "month": "Oct",
+   "year": "2024"
+  },
+  {
+   "date": "2024 NOV",
+   "label": "2024 OCT-DEC",
+   "value": "791",
+   "month": "Nov",
+   "year": "2024"
+  },
+  {
+   "date": "2024 DEC",
+   "label": "2025 NOV-JAN",
+   "value": "797",
+   "month": "Dec",
+   "year": "2024"
+  },
+  {
+   "date": "2025 JAN",
+   "label": "2025 DEC-FEB",
+   "value": "787",
+   "month": "Jan",
+   "year": "2025"
+  },
+  {
+   "date": "2025 FEB",
+   "label": "2025 JAN-MAR",
+   "value": "793",
+   "month": "Feb",
+   "year": "2025"
+  },
+  {
+   "date": "2025 MAR",
+   "label": "2025 FEB-APR",
+   "value": "780",
+   "month": "Mar",
+   "year": "2025"
+  },
+  {
+   "date": "2025 APR",
+   "label": "2025 MAR-MAY",
+   "value": "781",
+   "month": "Apr",
+   "year": "2025"
+  },
+  {
+   "date": "2025 MAY",
+   "label": "2025 APR-JUN",
+   "value": "781",
+   "month": "May",
+   "year": "2025"
+  },
+  {
+   "date": "2025 JUN",
+   "label": "2025 MAY-JUL",
+   "value": "779",
+   "month": "Jun",
+   "year": "2025"
+  },
+  {
+   "date": "2025 JUL",
+   "label": "2025 JUN-AUG",
+   "value": "772",
+   "month": "Jul",
+   "year": "2025"
+  },
+  {
+   "date": "2025 AUG",
+   "label": "2025 JUL-SEP",
+   "value": "770",
+   "month": "Aug",
+   "year": "2025"
+  },
+  {
+   "date": "2025 SEP",
+   "label": "2025 AUG-OCT",
+   "value": "774",
+   "month": "Sep",
+   "year": "2025"
+  },
+  {
+   "date": "2025 OCT",
+   "label": "2025 SEP-NOV",
+   "value": "771",
+   "month": "Oct",
+   "year": "2025"
+  },
+  {
+   "date": "2025 NOV",
+   "label": "2025 OCT-DEC",
+   "value": "766",
+   "month": "Nov",
+   "year": "2025"
+  },
+  {
+   "date": "2025 DEC",
+   "label": "2026 NOV-JAN",
+   "value": "767",
+   "month": "Dec",
+   "year": "2025"
+  },
+  {
+   "date": "2026 JAN",
+   "label": "2026 DEC-FEB",
+   "value": "754",
+   "month": "Jan",
+   "year": "2026"
+  },
+  {
+   "date": "2026 FEB",
+   "label": "2026 JAN-MAR",
+   "value": "747",
+   "month": "Feb",
+   "year": "2026"
+  },
+  {
+   "date": "2026 MAR",
+   "label": "2026 FEB-APR",
+   "value": "746",
+   "month": "Mar",
+   "year": "2026"
+  },
+  {
+   "date": "2026 APR",
+   "label": "2026 MAR-MAY",
+   "value": "757",
+   "month": "Apr",
+   "year": "2026"
+  },
+  {
+   "date": "2026 MAY",
+   "label": "2026 APR-JUN",
+   "value": "752",
+   "month": "May",
+   "year": "2026"
+  },
+  {
+   "date": "2026 JUN",
+   "label": "2026 MAY-JUL",
+   "value": "744",
+   "month": "Jun",
+   "year": "2026"
+  },
+  {
+   "date": "2026 JUL",
+   "label": "2026 JUN-AUG",
+   "value": "744",
+   "month": "Jul",
+   "year": "2026"
+  },
+  {
+   "date": "2026 AUG",
+   "label": "2026 JUL-SEP",
+   "value": "740",
+   "month": "Aug",
+   "year": "2026"
+  },
+  {
+   "date": "2026 SEP",
+   "label": "2026 AUG-OCT",
+   "value": "743",
+   "month": "Sep",
+   "year": "2026"
+  }
+ ]
+}

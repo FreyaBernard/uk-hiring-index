@@ -1,0 +1,31 @@
+name: uk_hiring_index
+version: "0.1.0"
+config-version: 2
+profile: uk_hiring_index
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # Base period for every index: the monthly average over these months = 100.
+  # Calendar 2019 = last full pre-pandemic year. Change here only; see README "Method".
+  base_start: "2019-01-01"
+  base_end: "2019-12-01"
+
+models:
+  uk_hiring_index:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  uk_hiring_index:
+    +schema: reference
