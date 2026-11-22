@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent
 DBT_DIR = ROOT / "dbt"
 REPORT_NB = ROOT / "report" / "monthly_report.ipynb"
 REPORT_OUT = ROOT / "report" / "output"
+KERNEL = "uk-hiring-index"
 
 
 def bin_path(name: str) -> str:
@@ -53,9 +54,14 @@ def main() -> None:
     if args.skip_report:
         return
     REPORT_OUT.mkdir(parents=True, exist_ok=True)
+    # Register this environment as a Jupyter kernel (inside the venv, idempotent) so
+    # the notebook runs with the same packages as the pipeline, not a global Python.
+    run([sys.executable, "-m", "ipykernel", "install", "--sys-prefix",
+         "--name", KERNEL, "--display-name", "Python (uk-hiring-index)"], env)
     run(
         [
-            bin_path("jupyter"), "nbconvert", "--to", "html", "--execute", "--no-input",
+            sys.executable, "-m", "nbconvert", "--to", "html", "--execute", "--no-input",
+            f"--ExecutePreprocessor.kernel_name={KERNEL}",
             "--output-dir", str(REPORT_OUT), "--output", "monthly_report.html", str(REPORT_NB),
         ],
         env,
