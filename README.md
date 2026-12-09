@@ -1,16 +1,60 @@
-# UK Hiring Index *(working title)*
+# UK Hiring Index
 
-A monthly index of UK hiring demand built only from open data, with a pipeline anyone can rerun and a short written report each month.
+A monthly index of UK hiring demand built only from open ONS data, with a tested pipeline anyone can rerun and a short written report.
 
-> **Status: milestone 1.** The pipeline, tests and report template work end to end on **real ONS data** (releases of 22 Oct and 17 Nov 2026, downloaded 22 Nov 2026 with Freya's approval). They also work on synthetic fixtures for tests. Nothing has been published yet; see [Decisions for Freya](#decisions-for-freya).
+**Latest result (Aug–Oct 2026, ONS release of 17 Nov 2026):** the index stands at **83.4** (2019 average = 100). UK vacancies averaged 690,000, down 3.0% on the previous three months and 5.0% on a year earlier. Only 3 of the 15 ranked sectors had more vacancies than a year before.
 
-## The idea
+![UK Hiring Index, 2019 = 100](docs/headline.png)
 
-Commercial recruitment-market reports come out monthly, but their data and method are usually closed. This project does the same job in the open:
+## The question
+
+Commercial recruitment-market reports come out monthly, but their data and method are usually closed. Can the same job be done in the open?
 
 - **Open inputs.** Only open-licensed public data (ONS, under the Open Government Licence).
 - **Open method.** Every number in the report comes from a dbt model with tests, and the method is written down here.
 - **Honest limits.** Each report says what the data can't tell you.
+
+## What it found
+
+**Hiring demand is about a sixth below its 2019 level and still falling.** Vacancies peaked in spring 2022 at more than 150 on the index and have fallen almost every quarter since.
+
+**Most sectors are down on the year.** Real estate (+10.0%), manufacturing (+4.3%) and transport and storage (+3.3%) were the only ranked sectors up. Other service activities (−21.4%), arts and recreation (−13.3%) and accommodation and food (−10.4%) fell most.
+
+![Vacancies by sector, change on a year earlier](docs/sectors.png)
+
+**Online adverts have not pulled away from the vacancies employers report.** A common worry is that many advertised jobs are never meant to be filled. No public data shows intent, but if a growing share of adverts were for roles nobody is filling, new online adverts would rise relative to the vacancies businesses say they are actively recruiting for. They haven't: the ratio averaged 0.96 over the last 12 comparable months, against 1.10 in 2018–2019.
+
+![New online adverts per surveyed vacancy](docs/adverts_vs_vacancies.png)
+
+This does not rule "ghost jobs" out. The two series measure different things (new adverts posted in a month against vacancies open on a day), duplicates are only partly removed, and ONS partly estimated the advert figures for much of 2025–26 (the grey line). The report spells these limits out.
+
+**Regional figures are published with warnings.** They come from online adverts, the only open regional measure. In the current data nine of the last twelve months are partly imputed by ONS and March 2026 is suppressed, so the report flags them rather than hiding them.
+
+## How to run
+
+Needs Python 3.11 or later. Windows commands shown; on macOS or Linux use `.venv/bin/`.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python run.py                 # synthetic fixtures → dbt build → report/output/monthly_report.html
+.venv\Scripts\python -m pytest              # unit tests plus the break-the-data tests (about 1–2 minutes)
+```
+
+To run on real data, first download the latest files into `data/raw/`: 19 ONS series as JSON plus the Textkernel workbook, about 2.8 MB, no key needed. Then run the pipeline on them:
+
+```powershell
+.venv\Scripts\python -m pipeline.fetch
+.venv\Scripts\python run.py --source raw
+```
+
+After each new Textkernel release, check the workbook's **Notes** sheet for imputed or suppressed months and update `dbt/seeds/source_quality_flags.csv`. Those notes are prose, so this step is not automated.
+
+Other useful commands:
+
+- `python scripts/make_fixtures.py` regenerates the synthetic fixtures.
+- `python scripts/build_report_notebook.py` regenerates the report notebook from its template.
+- `run.py --skip-report` stops after the dbt build.
 
 ## Method
 
@@ -44,12 +88,13 @@ intermediate.*   join to registries (seeds) of series and ITL1 regions
 marts.fct_hiring_index_monthly   index, month-on-month, 3-month and year-on-year change per series
 marts.rpt_latest_by_cut          latest month per series, ranked within sector and region
 marts.rpt_release_summary        headline figures and where the data came from
+marts.rpt_adverts_vs_vacancies   UK online adverts against surveyed vacancies, month by month
         │  report/monthly_report.ipynb → nbconvert
         ▼
 report/output/monthly_report.html
 ```
 
-**Tests.** `dbt build` runs 36 data tests. They check that:
+**Tests.** `dbt build` runs 44 data tests. They check that:
 
 - no month is missing from any series
 - every series covers the whole base period
@@ -58,6 +103,7 @@ report/output/monthly_report.html
 - every series in the registry actually arrived in the load
 - every region name is a known ITL1 region
 - period labels parse and keys are unique
+- the adverts-to-vacancies ratio is only calculated when all three months of adverts were published
 
 `pytest` (22 tests) checks the ingest code, including the xlsx reader. It also **breaks copies of the fixtures on purpose** and checks that each one makes the build fail:
 
@@ -70,32 +116,6 @@ report/output/monthly_report.html
 
 It also checks that a suppressed month survives as an empty row.
 
-## How to run
-
-Needs Python 3.11 or later. Windows commands shown; on macOS or Linux use `.venv/bin/`.
-
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python run.py                 # ingest fixtures → dbt build → report/output/monthly_report.html
-.venv\Scripts\python -m pytest              # unit tests plus the break-the-data tests (about 1–2 minutes)
-```
-
-To run on real data, first download the latest files into `data/raw/`: 19 ONS series as JSON plus the Textkernel workbook, about 2.8 MB, no key needed. Then run the pipeline on them:
-
-```powershell
-.venv\Scripts\python -m pipeline.fetch
-.venv\Scripts\python run.py --source raw
-```
-
-After each new Textkernel release, check the workbook's **Notes** sheet for imputed or suppressed months and update `dbt/seeds/source_quality_flags.csv`. Those notes are prose, so this step is not automated.
-
-Other useful commands:
-
-- `python scripts/make_fixtures.py` regenerates the synthetic fixtures.
-- `python scripts/build_report_notebook.py` regenerates the report notebook from its template.
-- `run.py --skip-report` stops after the dbt build.
-
 ## Repository layout
 
 | Path | What it is |
@@ -107,47 +127,35 @@ Other useful commands:
 | `report/` | Report notebook; rendered HTML goes to `report/output/` (git-ignored) |
 | `scripts/` | Fixture and notebook generators |
 | `data/fixtures/` | **Synthetic** test data in the shape of the real files (real series codes and layout, invented numbers). Not ONS data. |
-| `data/raw/` | Real downloads (git-ignored until we decide to publish snapshots) |
+| `data/raw/` | Real downloads (git-ignored; `pipeline/fetch.py` fetches them) |
+| `docs/` | Charts from the latest real-data run, used in this README |
 
-## Decisions for Freya
+## Design choices still open
 
-These are your calls. Nothing below has been done yet.
+The method above is a first version. These are the choices most likely to change:
 
-1. **Name.** "UK Hiring Index" is a placeholder. Other options: "Open Vacancy Index" or "UK Hiring Demand Tracker". Check the name isn't already taken by a commercial index.
-2. **Whether to publish the regional cut yet.** In the current Textkernel data:
-   - nine of the last twelve months are partly imputed by ONS
-   - March 2026 is suppressed
-   - location reclassification causes step changes (London's level is far below 2019 while other regions are above)
-
-   Options: publish regions with the warnings (current template), hold them back until the data settles, or show them only as year-on-year changes.
-3. **Series.** Is the recommended core set right (Vacancy Survey for headline and sectors, Textkernel adverts for regions)? Optional additions:
-   - **PAYE RTI payrolled employees**, as context and a denominator (adverts per 1,000 employees)
-   - **N4JE**, the ONS job openings rate
-   - **Indeed Hiring Lab GB postings**: CC BY 4.0 and no key, but a commercial company's data with its own sector categories
-4. **Base period.** 2019 = 100 (current choice), or something else, such as Feb 2020 = 100 to match ONS and Indeed charts.
-5. **Seasonally adjust the regional advert counts ourselves?** Currently no; the report uses year-on-year change. Adjusting them is more work, and the history is short (2018 onwards, with source breaks).
-6. **Publishing cadence.** The Vacancy Survey comes out mid-month, usually a Tuesday (next: 15 Dec 2026), and Textkernel adverts come out monthly. Options:
-   - publish a day or two after each Vacancy Survey release
-   - wait until both sources are in
-7. **Where to publish.**
-   - GitHub Pages for the HTML report (simplest; the pipeline could run on a scheduled GitHub Action)
-   - an Evidence.dev site, if you want an interactive site rather than a page
-   - a newsletter platform later, which could link to the page
-8. **Keyed APIs.** The recommendation is **not** to use Adzuna or Reed. Both need a key, and Adzuna's terms restrict publishing aggregates without a written agreement. If you want one anyway, you would register and keep the key yourself; this repo will never store keys. The Nomis key is optional and not needed at this volume.
-9. **Commit raw snapshots?** Committing each month's downloaded files would make every report reproducible from the repo alone. This is allowed under the OGL, but it grows the repo. The alternative is to fetch them on each run.
+- **Regional cut.** Keep publishing regions with ONS's quality warnings, or hold them back until the Textkernel data settles.
+- **Base period.** 2019 = 100 now. Feb 2020 = 100 would match ONS and Indeed charts.
+- **Seasonal adjustment of adverts.** Not done; the report uses year-on-year change. The history is short (2018 onwards) and has source breaks.
+- **More series.** PAYE payrolled employees as a denominator, the ONS job openings rate, or Indeed Hiring Lab postings (CC BY 4.0).
+- **A sharper ghost-jobs test.** ONS's labour demand volumes release has adverts *open* as well as *new*. Postings staying up longer would be a better sign of stale roles.
+- **Keyed APIs are deliberately not used.** Adzuna and Reed need a key, and Adzuna's terms restrict publishing aggregates. See `DATA_SOURCES.md`.
+- **Raw snapshots are not committed.** `pipeline/fetch.py` downloads them, which keeps the repo small but means an old report can't be rebuilt exactly after ONS revises.
 
 ## How AI was used
 
-Milestone 1 was drafted with Claude (an AI assistant), working in this repository at Freya's direction:
+This project was built with Claude (an AI assistant) working in the repository at my direction.
 
-- **Research.** Claude researched the sources by reading official ONS, Nomis and API documentation pages, and wrote `DATA_SOURCES.md`. It marked the facts it could not confirm as unverified.
-- **Code.** Claude wrote the first version of the pipeline, dbt models, tests, fixtures and report template, and ran them locally.
-- **Fixtures.** The synthetic fixtures were generated by a script. They are deliberately fake so that no real figures are invented.
-- **Real data.** Once Freya approved the downloads, Claude fetched the ONS files and adapted the pipeline to the real formats. The commit history records what the real data changed.
-- **What's left for Freya.** The method choices above are first proposals. The decisions list is the part Freya decides. Reviewing the code and checking against the live data are hers too.
+- **Research.** Claude read official ONS, Nomis and API documentation and wrote `DATA_SOURCES.md`, marking facts it could not confirm.
+- **Code.** Claude wrote the first version of the pipeline, dbt models, tests, fixtures and report, and ran them locally.
+- **Fixtures.** The synthetic fixtures are generated by a script and are deliberately fake, so no real figures are invented.
+- **Real data.** After I approved the downloads, Claude fetched the ONS files and adapted the pipeline to the real formats. The commit history records what the real data changed.
+- **Mine.** The idea, the choice of question, the approvals and the review of method and results.
 
 The commit history shows how the work was actually done, with real timestamps.
 
 ## Licence
 
-Code: to be decided (MIT suggested). Data used in reports: Contains public sector information licensed under the Open Government Licence v3.0. Source: Office for National Statistics.
+Code: [MIT](LICENSE).
+
+Data: the ONS figures shown in the charts and reports contain public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Source: Office for National Statistics. The files in `data/fixtures/` are synthetic and are not ONS data.

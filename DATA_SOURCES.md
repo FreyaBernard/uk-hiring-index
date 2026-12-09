@@ -1,6 +1,6 @@
 # Data sources: open UK labour-demand data
 
-This survey was checked against official pages on **22 November 2026**. Later that day, with Freya's approval, the core files were downloaded (see [the last section](#downloaded-files)) and the facts marked *(confirmed from download)* were checked against them. Where a fact could not be confirmed it is marked **unverified**. Re-check anything marked that way before relying on it.
+This survey was checked against official pages on **22 November 2026**. Later that day the core files were downloaded (see [the last section](#downloaded-files)) and the facts marked *(confirmed from download)* were checked against them. Where a fact could not be confirmed it is marked **unverified**. Re-check anything marked that way before relying on it.
 
 ## Summary
 
@@ -89,7 +89,7 @@ This survey was checked against official pages on **22 November 2026**. Later th
 - **History:** From July 2014.
 - **Breakdowns:** Region (NUTS1 and NUTS3; ONS plans to move to ITL by the end of 2026), SIC section, age and local authority. There are both seasonally adjusted and unadjusted tables, plus a revisions triangle.
 - **Access:** xlsx only. No dedicated API was found, and per-series CDIDs are **unverified**.
-- **Why it matters:** It is the only accredited monthly region × industry series. It could put regional advert counts in proportion (adverts per 1,000 payrolled employees). It is **not in milestone 1**.
+- **Why it matters:** It is the only accredited monthly region × industry series. It could put regional advert counts in proportion (adverts per 1,000 payrolled employees). It is **not used yet**.
 
 ## 4. Nomis
 
@@ -126,7 +126,7 @@ The goal is a monthly index with sector and regional cuts that a reader can trus
    - The only open, OGL-licensed regional measure of hiring demand.
    - Not seasonally adjusted and "in development", so the report leads on year-on-year change for regions and says why.
 3. **Later, PAYE RTI payrolled employees by region and industry.** Useful as context and a denominator.
-4. **Optional, Indeed Hiring Lab GB.** A timely, CC BY 4.0, seasonally adjusted cross-check, if Freya is happy to include a commercial source.
+4. **Optional, Indeed Hiring Lab GB.** A timely, CC BY 4.0, seasonally adjusted cross-check.
 
 Milestone 1 implements sources 1 and 2.
 
@@ -134,7 +134,7 @@ Milestone 1 implements sources 1 and 2.
 
 ## Downloaded files
 
-These were downloaded on 22 Nov 2026 with Freya's approval. They are git-ignored in `data/raw/`, and `python -m pipeline.fetch` re-downloads them.
+These were downloaded on 22 Nov 2026. They are git-ignored in `data/raw/`, and `python -m pipeline.fetch` re-downloads them.
 
 | File | Source | Size |
 |---|---|---|

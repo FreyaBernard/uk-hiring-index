@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Local warehouse and real downloads stay out of git until Freya decides otherwise
+# Local warehouse and real downloads stay out of git; pipeline/fetch.py re-downloads them
 warehouse/*.duckdb
 warehouse/*.duckdb.wal
 data/raw/*
