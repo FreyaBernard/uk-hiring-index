@@ -55,3 +55,32 @@ models:
     description: Single-row headline and provenance for the monthly report.
     data_tests:
       - exactly_one_row
+
+  - name: rpt_adverts_vs_vacancies
+    description: >
+      UK new online adverts (3-month average) against Vacancy Survey vacancies,
+      one row per month where both sources exist. A sustained upward drift in
+      adverts_per_vacancy would be consistent with adverts for roles nobody is
+      filling; a stable ratio is not.
+    columns:
+      - name: month
+        data_tests: [not_null, unique]
+      - name: vacancies
+        data_tests: [not_null, non_negative]
+      - name: adverts_months_in_window
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+      - name: adverts_per_vacancy
+        description: Null unless all three months in the window were published.
+        data_tests:
+          - non_negative
+          - not_null:
+              config:
+                where: "adverts_months_in_window = 3"
+    data_tests:
+      - no_month_gaps:
+          arguments:
+            group_by: "'all'"
+            month_column: month
