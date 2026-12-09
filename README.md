@@ -16,7 +16,7 @@ Commercial recruitment-market reports come out monthly, but their data and metho
 
 ## What it found
 
-**Hiring demand is about a sixth below its 2019 level and still falling.** Vacancies peaked in spring 2022 at more than 150 on the index and have fallen almost every quarter since.
+**Hiring demand is about a sixth below its 2019 level and still falling.** Vacancies peaked at 156.4 on the index in Apr–Jun 2022. Since then, 49 of the 53 rolling three-month periods have been lower than the three months before.
 
 **Most sectors are down on the year.** Real estate (+10.0%), manufacturing (+4.3%) and transport and storage (+3.3%) were the only ranked sectors up. Other service activities (−21.4%), arts and recreation (−13.3%) and accommodation and food (−10.4%) fell most.
 
