@@ -208,6 +208,59 @@ else:
 ''')
 
 md(r'''
+## Are job adverts drifting away from real vacancies?
+
+A common worry is that many advertised jobs are never meant to be filled. No public data shows an employer's intent,
+but the two sources here give an indirect check. The Vacancy Survey asks about 6,100 businesses how many vacancies
+they are **actively recruiting for**. Online adverts count what is **posted**. If a growing share of adverts were for
+roles nobody is filling, adverts would rise relative to surveyed vacancies over time.
+''')
+
+code(r'''
+avv = q("select * from marts.rpt_adverts_vs_vacancies order by month")
+if avv.adverts_per_vacancy.notna().sum() == 0:
+    display(Markdown("_Not enough overlapping data in this build to compare the two sources._"))
+else:
+    yearly = (avv.assign(year=avv.month.dt.year)
+                 .groupby("year")
+                 .agg(adverts=("new_adverts_3m_avg", "mean"), vacancies=("vacancies", "mean"),
+                      ratio=("adverts_per_vacancy", "mean"), months=("adverts_per_vacancy", "count"),
+                      flagged=("window_has_quality_flag", "any"))
+                 .reset_index())
+    pre = yearly[yearly.year <= 2019].ratio.mean()
+    recent = avv.dropna(subset=["adverts_per_vacancy"]).tail(12)
+    display(Markdown(
+        f"Over the last 12 comparable months the ratio averaged **{recent.adverts_per_vacancy.mean():.2f}** new adverts "
+        f"per open vacancy, against **{pre:.2f}** before the pandemic (2018–2019). "
+        + ("That is **not** an upward drift: on this measure, adverts have not pulled away from the vacancies employers report."
+           if recent.adverts_per_vacancy.mean() <= pre else
+           "That is higher than before the pandemic, which is consistent with, but does not prove, more adverts for roles that are not being filled.")))
+
+    fig, ax = plt.subplots(figsize=(8, 3.2))
+    ok = avv[~avv.window_has_quality_flag]
+    ax.plot(avv.month, avv.adverts_per_vacancy, color=MUTED, lw=1.2, label="Window includes months ONS imputed or suppressed")
+    ax.plot(ok.month, ok.adverts_per_vacancy.where(ok.month.diff().dt.days.fillna(31) < 40), color=ACCENT, lw=2,
+            label="Normal data")
+    ax.axhline(pre, color=INK, lw=0.8, ls=":")
+    ax.annotate("2018–19 average", (avv.month.iloc[0], pre), xytext=(0, 4), textcoords="offset points", fontsize=8, color=INK)
+    ax.set_title("New online adverts per surveyed vacancy, UK, rolling 3 months", loc="left", color=INK)
+    ax.legend(fontsize=8, frameon=False, loc="upper right")
+    plt.tight_layout(); plt.show()
+
+    display(yearly.rename(columns={"year": "Year", "adverts": "New adverts / month", "vacancies": "Vacancies",
+                                   "ratio": "Adverts per vacancy", "months": "Months compared",
+                                   "flagged": "Includes estimated months"})
+                  .style.format({"New adverts / month": "{:,.0f}", "Vacancies": "{:,.0f}", "Adverts per vacancy": "{:.2f}"})
+                  .hide(axis="index"))
+    display(Markdown(
+        "**Why this can't rule ghost jobs out:** the two series measure different things (new adverts posted in a month "
+        "against vacancies open on a day); one role can be advertised several times and duplicates are only partly "
+        "removed; recent advert figures are partly estimated by ONS; and the survey depends on employers answering "
+        "accurately. A sharper test would compare adverts *open* at a time with *new* ones: if postings were staying up "
+        "longer, that would look like stale or never-filled roles."))
+''')
+
+md(r'''
 ## What this can't tell you
 
 - **Vacancies are not hires.** The index measures open roles employers are trying to fill, not people starting jobs,
